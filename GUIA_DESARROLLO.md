@@ -1,6 +1,6 @@
 # Guía maestra de desarrollo — SistemaPrestamosWeb
 
-> Documento de referencia permanente para continuar, revisar y terminar el proyecto de forma ordenada, segura y coherente.
+> Documento de continuidad y referencia permanente: explica de dónde venimos, dónde estamos, qué falta para terminar y cómo llegaremos a una operación segura en línea.
 >
 > **Regla principal:** antes de crear una tabla, módulo, función, vista o pantalla nueva, verificar primero si ya existe soporte en la base de datos, backend o frontend. El proyecto ya contiene bastante lógica funcional y no debe duplicarse.
 
@@ -116,13 +116,13 @@ database/
 
 ## 3. Estado funcional confirmado
 
-La siguiente tabla representa el estado conocido del sistema después de revisar GitHub, el esquema PostgreSQL, backend y frontend.
+La tabla combina el estado histórico documentado y la revisión de continuidad del 2026-12-31. «Funcional» no equivale a certificado para producción; consultar los criterios de cierre y publicación de las secciones 14 y 18–21.
 
 | Módulo | Base de datos | Backend | Frontend | Estado |
 |---|---|---|---|---|
 | Autenticación | Sí | Sí | Sí | Completo |
 | Roles ADMIN / COBRADOR / CONSULTA | Sí | Sí | Sí | Completo |
-| Clientes | Sí | Sí | Sí | Parcial |
+| Clientes | Sí | Sí | Sí | Funcional; ficha validada manualmente |
 | Préstamos SAN | Sí | Sí | Sí | Funcional |
 | Préstamos Rédito | Sí | Sí | Sí | Funcional |
 | Reenganche SAN | Sí | Sí | Sí | Funcional |
@@ -142,11 +142,11 @@ La siguiente tabla representa el estado conocido del sistema después de revisar
 | Movimientos de caja | Sí | No integrado claramente | No | Pendiente |
 | Cobros del día | Datos disponibles | No | No | Pendiente |
 | Próximos vencimientos | Datos disponibles | No | No | Pendiente |
-| Expediente completo del cliente | Parcial | Parcial | Parcial | Pendiente |
+| Expediente completo del cliente | Sí | Sí | Sí | Funcional; validado manualmente el 2026-10-23 |
 | Historial crediticio | Datos disponibles | Parcial | No | Pendiente |
 | Gastos / egresos | Base parcial | No | No | Pendiente |
 | Auditoría global | Parcial | Parcial | No | Pendiente |
-| Pruebas automatizadas | Sí | En desarrollo | N/A | Parcial |
+| Pruebas automatizadas | 4 scripts SQL | CI de compilación; pruebas de API pendientes | CI de lint/compilación; pruebas funcionales pendientes | Parcial |
 
 ---
 
@@ -274,9 +274,7 @@ No hace falta una tabla adicional para calendario de cobros SAN.
 
 ### 6.1 Clientes
 
-Actualmente el módulo de clientes sirve para registrar y listar información básica, pero todavía no es una ficha crediticia completa.
-
-Debe evolucionar a una vista central por cliente con:
+La ficha del cliente está implementada y fue validada manualmente el 2026-10-23. El historial crediticio con indicadores objetivos sigue pendiente. Conservar y verificar la cobertura de la ficha al avanzar:
 
 ```text
 Datos personales
@@ -390,8 +388,8 @@ DESACTIVAR_USUARIO
 
 Orden recomendado:
 
-1. Ficha completa del cliente.
-2. Historial del préstamo.
+1. Ficha completa del cliente (completada y validada manualmente).
+2. Historial del préstamo (siguiente tarea funcional).
 3. Historial crediticio del cliente.
 4. Cobros del día.
 5. Próximos vencimientos.
@@ -414,18 +412,25 @@ Orden recomendado:
 14. Reportes adicionales.
 15. Validaciones de integridad financiera.
 
-### Fase 4 — Expansión
+### Fase 4 — Preparación y puesta en producción
 
-16. PWA / experiencia móvil.
-17. Notificaciones.
-18. Recordatorios de cobro.
-19. Integraciones externas si el negocio realmente las requiere.
+16. Seguridad, privacidad y permisos por rol.
+17. Alojamiento de frontend, API y PostgreSQL; configuración de HTTPS y dominio.
+18. Respaldo, restauración, monitoreo y migración de datos bajo autorización.
+19. Prueba piloto multiusuario: administrador y socio, con datos ficticios antes de habilitar datos reales.
+20. Aceptación y puesta en producción controlada.
+
+### Fase 5 — Expansión opcional posterior
+
+21. PWA / experiencia móvil ampliada.
+22. Notificaciones y recordatorios de cobro.
+23. Integraciones externas si el negocio realmente las requiere.
 
 ---
 
-## 8. Próximo módulo recomendado: Ficha del Cliente
+## 8. Referencia histórica: Ficha del Cliente (completada)
 
-Este debe ser el siguiente desarrollo funcional porque:
+Esta sección conserva el planteamiento original de la ficha del cliente, ya implementada. Se priorizó porque:
 
 - no requiere cambiar las reglas financieras ya validadas;
 - reutiliza información existente;
@@ -726,11 +731,11 @@ psql -U postgres -h localhost -d prestamos_san_redito_web_dev -v ON_ERROR_STOP=1
 ### Prioridad inmediata
 
 ```text
-1. Ficha completa del cliente
-2. Historial del préstamo
-3. Historial crediticio
-4. Cobros del día
-5. Próximos vencimientos
+1. Ficha completa del cliente — completada y validada manualmente
+2. Historial del préstamo — siguiente tarea funcional, aún pendiente
+3. Historial crediticio — pendiente
+4. Cobros del día — pendiente
+5. Próximos vencimientos — pendiente
 ```
 
 ### Después
@@ -740,7 +745,8 @@ psql -U postgres -h localhost -d prestamos_san_redito_web_dev -v ON_ERROR_STOP=1
 7. Gastos y egresos
 8. Cierre de caja completo
 9. Auditoría global
-10. Pruebas faltantes
+10. Pruebas faltantes y conciliación financiera
+11. Seguridad y producción multiusuario — secciones 18–21
 ```
 
 ---
@@ -757,7 +763,7 @@ Cuando se retome el proyecto:
 6. No alterar reglas financieras SAN/Rédito sin pruebas que demuestren el cambio.
 7. Actualizar este documento cuando cambie de forma significativa el estado del proyecto.
 
-Este archivo debe funcionar como **memoria técnica del proyecto y hoja de ruta**, no como documentación de usuario final.
+Este archivo es la **única memoria técnica del proyecto y hoja de ruta**; no es documentación del usuario final. Actualizar también el registro de continuidad de la sección 18 al cerrar cada tarea, indicando fecha, evidencia, commit y siguiente paso.
 
 
 ## Actualización 2026-10-23 — Ficha completa del cliente
@@ -790,17 +796,139 @@ Para un préstamo Rédito:
 - **días de atraso** = días transcurridos desde ese primer período impago;
 - **último pago Rédito** se muestra como dato informativo separado y no sustituye la fecha real de inicio de la mora.
 
-Caso validado manualmente:
-- préstamo PR-00026, El Chino;
-- inicio: 2026-07-29;
-- frecuencia: semanal, 7 días;
-- capital: RD$5,000;
-- rédito semanal: RD$500;
-- réditos pagados: RD$1,000;
-- al 2026-10-23: 12 períodos vencidos, 10 pendientes;
-- réditos vencidos: RD$5,000;
-- primer período impago: 2026-08-19;
-- atraso: 65 días;
-- capital pendiente: RD$5,000.
+Se comprobó manualmente el 2026-10-23 un caso de rédito semanal: se distinguieron el capital pendiente, los períodos impagos, el primer vencimiento descubierto y los días de atraso. Se omiten los datos individuales del cliente y sus importes reales en esta guía versionada. Para regresión, preparar un caso ficticio equivalente, cubriendo además pagos mixtos, parciales, anulados y la regla de cuándo un vencimiento pasa a ser mora. Estas variantes requieren pruebas; no se declaran resueltas.
 
 Esta misma regla debe mantenerse en la ficha, reportes y control global de atrasos.
+
+
+---
+
+## 18. Registro de continuidad — 2026-12-31
+
+### De dónde venimos
+
+El trabajo anterior estableció la aplicación local ASP.NET Core + React + PostgreSQL; versionó la estructura SQL, las migraciones, catálogos y pruebas; implementó los módulos de préstamos SAN y Rédito, pagos, reenganches, anulaciones, recibos y reportes. Se trabajó la adaptación responsive, recuperación del acceso, cálculo de atrasos y ficha del cliente. El 2026-10-23 se confirmó manualmente la conservación de la pestaña de la ficha en la URL al recargar el navegador.
+
+### Dónde estamos
+
+- Repositorio: `thelioning/SistemaPrestamosWeb`; rama `main`.
+- Referencia de código revisada antes de esta actualización documental: `9d33201` — Conserva pestaña de ficha del cliente en la URL.
+- PowerShell local confirmado por el propietario el 2026-12-31: árbol limpio y `main` sincronizada con `origin/main` tras `git fetch origin`, en esa referencia.
+- [GitHub Actions #43](https://github.com/thelioning/SistemaPrestamosWeb/actions/runs/40011467796): última ejecución de CI del código revisado, exitosa. El workflow compila backend, instala dependencias, ejecuta lint y compila frontend; **no** prueba la API ni ejecuta las pruebas PostgreSQL.
+- Las cuatro pruebas SQL versionadas se describen en `database/tests/README.md`. Su éxito previo está registrado en la sección 4; no fueron reejecutadas en esta revisión del 2026-12-31.
+- La ficha del cliente ya tiene historial agregado, pagos, préstamos, recibos y navegación persistente. El endpoint de préstamo individual `GET /api/prestamos/{id}` devuelve préstamo y cuotas, pero no historial individual.
+- El repositorio está configurado como público al momento de esta revisión. Revisar su visibilidad y el historial Git antes de producción; no subir datos reales ni credenciales.
+- La aplicación todavía no tiene un despliegue de producción verificado. El acceso local mediante `localhost` no implica que pueda usarse desde Internet.
+- El propietario ha solicitado planificar el acceso en línea de un socio, con operaciones permitidas según su función. La infraestructura, URL definitiva y permisos exactos están pendientes de aprobación.
+
+### Hacia dónde vamos
+
+La primera versión terminada debe permitir manejar préstamos y cobranza, conocer la situación real de cartera y caja, identificar quién hizo cada operación y operar con datos compartidos y protegidos desde computadores y teléfonos. El objetivo es una aplicación interna del negocio, no un portal público para solicitar préstamos ni un producto de Hablemos de Esto.
+
+| ID | Trabajo | Estado | Criterio de aceptación resumido |
+|---|---|---|---|
+| T01 | Ficha completa del cliente y pestañas | Validación manual previa | Resumen, préstamos, pagos, recibos e historial; recargar conserva pestaña. |
+| T02 | Historial individual del préstamo | Siguiente tarea funcional | Reutiliza `prestamos.historial_prestamos`, API protegida y vista con eventos ordenados, comprobados para SAN y Rédito. |
+| T03 | Historial crediticio | Pendiente | Indicadores objetivos, sin puntuación de riesgo inventada; conciliados con datos reales de prueba. |
+| T04 | Cobros del día | Pendiente | Cuotas y réditos exigibles, pagos parciales y saldo por cobrar; sin confundir vencimiento de hoy y mora. |
+| T05 | Próximos vencimientos | Pendiente | Calendario por período/frecuencia, fechas y filtros consistentes. |
+| T06 | Caja financiera completa | Pendiente | Desembolsos, efectivo de reenganche, cobros, otros ingresos, gastos, retiros y cierre; sin doble conteo. |
+| T07 | Auditoría y permisos | Pendiente | Identidad del usuario, fecha, operación, motivo cuando corresponda; validación de acceso en API. |
+| T08 | Pruebas y conciliación | Pendiente | SQL, API, interfaz y casos límite; evitar diferencias entre ficha, atrasos, reportes y caja. |
+| T09 | Preparación de producción | Pendiente | Seguridad, configuración, backups restaurables, entorno de pruebas separado, alojamiento y monitoreo. |
+| T10 | Piloto con socio y puesta en producción | Pendiente | Cuentas individuales, permisos aprobados, acceso desde dos dispositivos, cambios consistentes, aceptación y plan de reversión. |
+
+No asignar porcentajes de avance sin una medición por requisitos y evidencia. No marcar tareas como completadas por la mera existencia de código.
+
+### Punto exacto para retomar
+
+Una vez aprobada la estrategia de continuidad y acceso en línea, iniciar T02. Revisar `PrestamoRepository.cs`, `PrestamosController.cs`, `PrestamosView.tsx` y los eventos existentes en `prestamos.historial_prestamos`. Reutilizar la consulta de historial agregado como referencia; no duplicar tablas ni modificar las reglas financieras sin necesidad. Incorporar campos de fecha, acción y descripción, orden estable y estados vacío/carga/error. Verificar aislamiento por préstamo, autorización y consistencia con los eventos generados. Registrar las pruebas y el commit al cerrar T02.
+
+## 19. Acceso en línea y relación con Hablemos de Esto
+
+### Arquitectura propuesta (no desplegada ni aprobada definitivamente)
+
+El sitio público `hablemosdeesto.com` y el sistema de préstamos tienen propósitos distintos. El repositorio `thelioning/Hablemos-de-esto-Desarrollo-Web` contiene Next.js y su `README-despliegue.md` prevé Vercel. El sistema de préstamos usa React/Vite, ASP.NET Core .NET 10 y PostgreSQL. No es necesario fusionarlos, reconstruir el frontend ni compartir base de datos o autenticación.
+
+Propuesta: mantener el sitio público y publicar la aplicación interna bajo un subdominio independiente, por ejemplo `prestamos.hablemosdeesto.com`. Esto requiere acceso autorizado a la configuración DNS y HTTPS. El dominio se conserva, y un registro DNS del subdominio puede dirigirlo a otro proveedor. La dirección es ilustrativa: no existe como servicio verificado ni se ha configurado. Si se desea un enlace desde Hablemos de Esto, debe ser una decisión posterior del propietario; no se recomienda promocionar ni exponer información del negocio desde la web de contenidos.
+
+```text
+Sitio de divulgación (Next.js)         Sistema privado de préstamos
+hablemosdeesto.com                  prestamos.hablemosdeesto.com (propuesto)
+         |                                          |
+    Sitio público                          HTTPS y autenticación
+                                                    |
+                                           Frontend React + API .NET
+                                                    |
+                                           PostgreSQL privado
+```
+
+Tanto el administrador como el socio accederán a la misma aplicación y base de datos de producción desde su navegador. No necesitan instalar PostgreSQL, .NET SDK, GitHub ni Visual Studio. La base de datos nunca debe quedar expuesta directamente a Internet. No compartir una contraseña de administrador ni crear copias independientes de los registros en dos equipos.
+
+### Alternativas de alojamiento (evaluar antes de elegir)
+
+| Alternativa | Ventaja | Condiciones y limitaciones |
+|---|---|---|
+| VPS Linux administrado por el propietario, con Nginx, API .NET 10, frontend compilado y PostgreSQL privado | Control y un único servidor inicial; permite proxy de `/api` bajo el mismo origen. | Requiere administración, parches, copias externas, monitoreo, capacidad y disponibilidad. Un solo servidor es un punto único de fallo. |
+| Plataforma administrada compatible con .NET 10 y base PostgreSQL administrada | Menor carga de administración y posibilidad de separar servicios. | Confirmar versiones, límites, persistencia, respaldos, costos comerciales y región; configurar DNS y conexiones privadas. |
+| Equipo propio con acceso privado mediante VPN o túnel autenticado | Útil para piloto cerrado sin exponer directamente la red local. | Depende de electricidad, Internet, hardware, mantenimiento y control de acceso. No se propone publicar directamente el equipo Windows ni abrir PostgreSQL al público. |
+
+No contratar alojamiento, cambiar DNS ni instalar servicios sin aprobación. No se han confirmado precios ni proveedor. La alternativa inicial recomendada para evaluar es VPS o plataforma administrada con base privada; un piloto puede emplear acceso privado autenticado. GitHub conserva código, versiones SQL y CI; no reemplaza el servidor de ejecución ni los datos de negocio. Evitar asumir que un plan gratuito permite el uso comercial o proporciona disponibilidad continua.
+
+### Configuración de aplicación a preparar
+
+- Compilar frontend y publicar API para producción; fijar base URL y eliminar dependencias de `localhost`. El frontend usa `VITE_API_URL` y el backend `Frontend:Url`, junto a `ConnectionStrings:Prestamos`, `Jwt:Key`, `Jwt:Issuer` y `Jwt:Audience`; configurar secretos solo en entorno de servidor. Preferir mismo origen HTTPS y proxy de `/api` cuando sea viable; si se separan orígenes, CORS de origen específico. Verificar recarga de rutas de SPA.
+- Verificar .NET 10, compatibilidad PostgreSQL, persistencia de recibos/archivos si procede, variables y rutas; no usar datos ficticios en producción. Revisar la configuración de proxy y cabeceras reenviadas.
+- `/health` actual confirma respuesta de la API, no la disponibilidad de PostgreSQL. Preparar diagnóstico de disponibilidad sin revelar detalles internos.
+- Separar desarrollo, pruebas y producción. Preparar respaldos cifrados con copia externa y restauración probada; definir retención y objetivos de recuperación antes de migrar la base real.
+- Configurar HTTPS, firewall, actualización del sistema y dependencias, acceso administrativo restringido, logs sin datos sensibles, monitoreo y verificación posterior al despliegue.
+
+## 20. Cuentas, permisos y protección de información
+
+Los roles existentes son `ADMIN`, `COBRADOR` y `CONSULTA`. La revisión de los controladores confirma restricciones de servidor: crear clientes, préstamos y pagos permite `ADMIN`/`COBRADOR`; anular pagos, reenganchar, actualizar estado del préstamo, gestionar usuarios y cerrar caja requiere `ADMIN`. Las consultas de clientes, préstamos y pagos requieren autenticación. Esto no es una matriz exhaustiva ni certificación de seguridad; comprobar también reportes, recibos, atrasos, acceso directo a endpoints y sesión de usuarios desactivados.
+
+| Usuario | Propuesta de acceso inicial |
+|---|---|
+| Propietario | `ADMIN`, cuenta individual. |
+| Socio solo para ver información | `CONSULTA`, sujeto al alcance real de datos que necesite. |
+| Socio que registra cobros | Evaluar `COBRADOR`: actualmente también puede crear clientes y préstamos. Si estas acciones no se autorizan, limitar el permiso antes del piloto. |
+| Operaciones especiales | Si se necesitan permisos selectivos (por ejemplo, registrar cobros pero no crear préstamos, o ver caja sin cerrarla), definir una matriz y aplicar autorizaciones específicas en backend y frontend. No asignar `ADMIN` como solución por defecto. |
+
+Pendiente: el propietario debe indicar qué puede consultar o modificar el socio y si hay restricciones por cartera. Validar casos permitidos y denegados con cuentas independientes, incluyendo llamadas directas a la API. Mantener usuario y trazabilidad por cada operación, revocación efectiva, expiración de sesión, protección de inicio de sesión frente a intentos repetidos, manejo de contraseñas y evaluación de autenticación multifactor. Revisar el almacenamiento actual del JWT en `sessionStorage` y su riesgo frente a XSS. Deshabilitar el mecanismo de bootstrap administrativo en producción tras inicializar o mediante un mecanismo controlado; no exponer su clave.
+
+**Condición de privacidad previa a publicar:** el repositorio de código está público. Recomendar convertirlo a privado si corresponde a la política del propietario; no realizar este cambio sin autorización. Auditar código, archivos, ramas, historial y artefactos; retirar material de negocio accidentalmente versionado y rotar secretos expuestos. La edición de una línea en la rama actual no elimina sus versiones históricas. Tener un repositorio privado tampoco sustituye HTTPS, permisos, cifrado y otros controles de producción. No registrar datos personales, claves, estados de cuenta reales o respaldos de producción en Git.
+
+Verificar las obligaciones aplicables de protección de datos y las condiciones operativas del negocio antes de cargar información real en una infraestructura externa. No publicar datos de prueba que representen clientes identificables.
+
+Referencias técnicas revisadas el 2026-12-31:
+- [Microsoft Learn — Host and deploy ASP.NET Core](https://learn.microsoft.com/aspnet/core/host-and-deploy).
+- [OWASP — Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+- [Vercel — Managing DNS records, subdominio hacia servicio externo](https://vercel.com/docs/domains/managing-dns-records).
+
+## 21. Criterios de término de la primera versión y puesta en línea
+
+La publicación es una fase de aceptación, no el equivalente a que el código compile. Completar antes de habilitar operaciones reales:
+
+- [ ] T02–T08 completadas según criterios verificables: cálculos y estados conciliados, caja completa, roles y auditoría.
+- [ ] Pruebas SQL reproducibles y pruebas de API/roles, UI responsive, recarga de páginas, pagos simultáneos, anulaciones, reintentos sin duplicar pagos, reenganches, fechas y conciliación; CI ampliado donde corresponda.
+- [ ] Alcance, proveedor, presupuesto, región de almacenamiento, dominio y permisos del socio aprobados.
+- [ ] Entorno de pruebas separado, configurado con datos ficticios; credenciales de producción independientes.
+- [ ] Auditoría de seguridad y privacidad, HTTPS válido, base sin acceso público, manejo de secretos y bloqueo de accesos no autorizados.
+- [ ] Backups, restauración comprobada, procedimiento de despliegue y reversión, monitoreo y responsable de operación.
+- [ ] Piloto con cuentas individuales y dos dispositivos: consultar el mismo registro, registrar una operación permitida de prueba, verificar que el otro usuario vea el resultado, comprobar denegaciones, cierre de sesión y trazabilidad.
+- [ ] Plan y autorización explícita de migración, respaldo antes de ejecutar, conciliación de saldos y registros tras la migración; no copiar ni sobrescribir datos reales sin autorización.
+- [ ] Aceptación del propietario y socio, guía corta de operación y actualización de este documento con referencia de versión y URL definitiva.
+
+### Decisiones aún abiertas
+
+1. Dónde alojar la aplicación y PostgreSQL, presupuesto mensual y nivel de administración deseado.
+2. Subdominio definitivo o dominio separado; responsable de DNS y certificados.
+3. Operaciones y alcance exacto de acceso del socio; confirmar si necesita consultar cartera, recaudar, crear préstamos, ver caja u otras acciones.
+4. Fecha, datos y condiciones del piloto; política de respaldo, privacidad y mantenimiento.
+
+### Última anotación de continuidad
+
+| Fecha | Referencia | Trabajo y evidencia | Pendiente inmediato |
+|---|---|---|---|
+| 2026-10-23 | `9d33201` | Ficha de cliente, navegación persistente confirmada por el propietario; CI #43 exitosa. | Historial del préstamo. |
+| 2026-12-31 | Actualización documental sobre `9d33201` | Estado de Git confirmado por el propietario; revisión de la guía, árbol GitHub, CI, controladores y arquitectura del sitio de divulgación. Incorporación de planificación de publicación y acceso del socio; no se cambió código ni BD. | Definir decisiones abiertas de producción y retomar T02 según aprobación del propietario. |
